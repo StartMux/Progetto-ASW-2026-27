@@ -1,0 +1,54 @@
+{
+  "init": {
+    "albums": [
+      {"titolo": "The Dark Side of the Moon", "artista": "Pink Floyd", "generi": ["Rock", "Progressive Rock"]},
+      {"titolo": "The Wall", "artista": "Pink Floyd", "generi": ["Progressive Rock"]},
+      {"titolo": "Selling England by the Pound", "artista": "Genesis", "generi": ["Progressive Rock"]},
+      {"titolo": "Abbey Road", "artista": "The Beatles", "generi": ["Rock", "Pop"]},
+      {"titolo": "Thriller", "artista": "Michael Jackson", "generi": ["Pop", "Contemporary R&B"]},
+      {"titolo": "Kind of Blue", "artista": "Miles Davis", "generi": ["Jazz"]}
+    ],
+    "recensioni": [
+      {"recensore": "Woody", "titoloAlbum": "The Dark Side of the Moon", "artistaAlbum": "Pink Floyd", "sunto": "Il lato buio dell'animo umano", "testo": "Bla bla bla..."},
+      {"recensore": "Woody", "titoloAlbum": "The Wall", "artistaAlbum": "Pink Floyd", "sunto": "Le ossessioni di Pink", "testo": "Bla bla bla..."},
+      {"recensore": "Woody", "titoloAlbum": "Abbey Road", "artistaAlbum": "The Beatles", "sunto": "Una collezione di canzoni superbe", "testo": "Bla bla bla..."},
+      {"recensore": "OndaRock", "titoloAlbum": "The Dark Side of the Moon", "artistaAlbum": "Pink Floyd", "sunto": "Leggendario!", "testo": "Bla bla bla..."},
+      {"recensore": "OndaRock", "titoloAlbum": "Abbey Road", "artistaAlbum": "The Beatles", "sunto": "L'album dei Beatles più amato", "testo": "Bla bla bla..."},
+      {"recensore": "OndaRock", "titoloAlbum": "Thriller", "artistaAlbum": "Michael Jackson", "sunto": "The King of Pop!", "testo": "Bla bla bla..."}
+    ],
+    "connessioni": [
+      {"method": "POST", "utente": "Alice", "seguito": "Pink Floyd", "ruolo": "ARTISTA"},
+      {"method": "POST", "utente": "Alice", "seguito": "The Beatles", "ruolo": "ARTISTA"},
+      {"method": "POST", "utente": "Dario", "seguito": "The Beatles", "ruolo": "ARTISTA"},
+      {"method": "POST", "utente": "Dario", "seguito": "Michael Jackson", "ruolo": "ARTISTA"},
+      {"method": "POST", "utente": "Francesca", "seguito": "Genesis", "ruolo": "ARTISTA"},
+      {"method": "POST", "utente": "Bob", "seguito": "Woody", "ruolo": "RECENSORE"},
+      {"method": "POST", "utente": "Bob", "seguito": "OndaRock", "ruolo": "RECENSORE"},
+      {"method": "POST", "utente": "Dario", "seguito": "OndaRock", "ruolo": "RECENSORE"},
+      {"method": "POST", "utente": "Elisa", "seguito": "Woody", "ruolo": "RECENSORE"},
+      {"method": "POST", "utente": "Carlo", "seguito": "Rock", "ruolo": "GENERE"},
+      {"method": "POST", "utente": "Carlo", "seguito": "Pop", "ruolo": "GENERE"},
+      {"method": "POST", "utente": "Elisa", "seguito": "Pop", "ruolo": "GENERE"},
+      {"method": "POST", "utente": "Elisa", "seguito": "Jazz", "ruolo": "GENERE"},
+      {"method": "POST", "utente": "Francesca", "seguito": "Progressive Rock", "ruolo": "GENERE"}
+    ]
+  },
+  "update": {
+    "albums": [
+      {"titolo": "Born to Run", "artista": "Bruce Springsteen", "generi": ["Rock"]},
+      {"titolo": "Sgt. Pepper's Lonely Hearts Club Band", "artista": "The Beatles", "generi": ["Rock", "Pop"]}
+    ],
+    "recensioni": [
+      {"recensore": "Woody", "titoloAlbum": "Born to Run", "artistaAlbum": "Bruce Springsteen", "sunto": "Un capolavoro!", "testo": "Bla bla bla..."},
+      {"recensore": "OndaRock", "titoloAlbum": "Sgt. Pepper's Lonely Hearts Club Band", "artistaAlbum": "The Beatles", "sunto": "Con questo album, la musica pop cambia definitivamente aspetto e contenuti", "testo": "Bla bla bla..."},
+      {"recensore": "RollingStone", "titoloAlbum": "Kind of Blue", "artistaAlbum": "Miles Davis", "sunto": "Uno degli album più importanti, influenti e popolari del Jazz", "testo": "Bla bla bla..."}
+    ],
+    "connessioni": [
+      {"method": "POST", "utente": "Alice", "seguito": "Bruce Springsteen", "ruolo": "ARTISTA"},
+      {"method": "POST", "utente": "Bob", "seguito": "RollingStone", "ruolo": "RECENSORE"},
+      {"method": "POST", "utente": "Carlo", "seguito": "Jazz", "ruolo": "GENERE"},
+      {"method": "POST", "utente": "Elisa", "seguito": "RollingStone", "ruolo": "RECENSORE"},
+      {"method": "DELETE", "utente": "Bob", "seguito": "OndaRock", "ruolo": "RECENSORE"}
+    ]
+  }
+}

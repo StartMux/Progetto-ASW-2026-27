@@ -1,0 +1,105 @@
+Appunti sul progetto importato dallo ZIP. Per la versione corrente consultare README.md.
+
+
+DESCRIZIONE DELLA SOLUZIONE
+---------------------------
+
+L'applicazione è composta da 5 microservizi:
+
+1. ALBUM SERVICE
+   Gestisce gli album musicali (titolo, artista, generi).
+   Espone API REST per CRUD e ricerche.
+   Pubblica eventi AlbumCreatedEvent su Kafka.
+
+2. RECENSIONI SERVICE  
+   Gestisce le recensioni degli album.
+   Consuma AlbumCreatedEvent per mantenere una cache locale degli album.
+   Pubblica RecensioneCreatedEvent su Kafka.
+
+3. CONNESSIONI SERVICE
+   Gestisce le relazioni utente-seguito (artista/recensore/genere).
+   Pubblica ConnessioneCreatedEvent e ConnessioneDeletedEvent su Kafka.
+
+4. RECENSIONI-SEGUITE SERVICE
+   Consuma eventi Kafka per mantenere una vista materializzata.
+   Fornisce l'endpoint GET /recensioniseguite/{utente}.
+
+5. API-GATEWAY
+   Gateway unico esposto sulla porta 8080.
+   Routing verso tutti i microservizi interni.
+
+
+ATTIVITÀ SVOLTE
+---------------
+
+
+- Setup iniziale dell'architettura a microservizi
+- Configurazione Kubernetes e Kafka
+- Album Service: persistenza PostgreSQL + produttore Kafka AlbumCreatedEvent
+- Connessioni Service: PostgreSQL + eventi Kafka (Created/Deleted)
+- Recensioni Service: integrazione con album via eventi Kafka
+- Recensioni-Seguite: consumer Kafka, repository, service implementation
+- Test suite completi e integrazione Kafka
+
+
+TECNOLOGIE UTILIZZATE
+---------------------
+
+LINGUAGGIO E FRAMEWORK:
+- Java 21
+- Spring Boot 3.5.6
+- Spring Cloud 2025.0.0
+- Spring Data JPA
+- Spring Cloud Stream (Kafka Binder)
+- Lombok 1.18.42
+- Springdoc OpenAPI 2.8.13
+
+DATABASE:
+- PostgreSQL (un'istanza per ogni microservizio)
+
+MESSAGE BROKER:
+- Apache Kafka (comunicazione asincrona event-driven)
+- Kafka UI per monitoraggio
+
+ORCHESTRAZIONE:
+- Kubernetes
+- Helm (per deployment Kafka)
+- NGINX Ingress Controller
+
+BUILD SYSTEM:
+- Gradle 8.5
+
+CONTAINERIZZAZIONE:
+- Docker
+
+CONFIGURAZIONE DEPLOYMENT:
+- Ogni servizio applicativo: 2 repliche
+- Database: istanze dedicate PostgreSQL
+- Kafka: cluster con Helm chart dedicato
+
+
+ARCHITETTURA
+------------
+
+         +------------------+
+         |   API GATEWAY    |  :8080
+         +--------+---------+
+                  |
+    +-------------+-------------+
+    |             |             |
++---v---+    +----v----+   +----v----+
+| album |    |recensioni|  |connessioni|
++---+---+    +----+----+   +----+----+
+    |             |             |
+    +------+------+-------------+
+           |
+      +----v----+
+      |  KAFKA  |
+      +----+----+
+           |
+    +------v------+
+    | recensioni- |
+    |   seguite   |
+    +-------------+
+
+Pattern: Event-Driven Architecture + CQRS per recensioni-seguite

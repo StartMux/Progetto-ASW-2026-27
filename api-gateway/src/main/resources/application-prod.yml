@@ -1,0 +1,5 @@
+spring.cloud.consul.enabled: false
+ALBUM_URI: http://album-service:8080
+CONNESSIONI_URI: http://connessioni-service:8080
+RECENSIONI_URI: http://recensioni-service:8080
+RECENSIONI_SEGUITE_URI: http://recensioni-seguite-service:8080

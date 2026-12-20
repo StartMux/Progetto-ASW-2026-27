@@ -1,0 +1,173 @@
+name: bettermusic
+
+x-db: &db
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_USER: bettermusic
+    POSTGRES_PASSWORD: bettermusic
+    POSTGRES_DB: bettermusic
+  healthcheck:
+    test: ["CMD", "pg_isready", "-U", "bettermusic", "-d", "bettermusic"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+
+x-app-env: &app-env
+  SERVER_PORT: 8080
+  CONSUL_HOST: consul
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  BETTERMUSIC_MODE: ${BETTERMUSIC_MODE:-kafka}
+  SPRING_DATASOURCE_USERNAME: bettermusic
+  SPRING_DATASOURCE_PASSWORD: bettermusic
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65.0
+
+x-health: &app-health
+  test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+  interval: 5s
+  timeout: 4s
+  start_period: 45s
+  retries: 40
+
+services:
+  consul:
+    image: hashicorp/consul:1.20.6
+    command: ["agent", "-dev", "-client=0.0.0.0"]
+    ports:
+      - "127.0.0.1:8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  kafka:
+    image: bitnamilegacy/kafka:4.0.0-debian-12-r10
+    environment:
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_CFG_NUM_PARTITIONS: 3
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    volumes:
+      - kafka-data:/bitnami/kafka
+    healthcheck:
+      test: ["CMD", "/opt/bitnami/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--list"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  album-db:
+    <<: *db
+    volumes:
+      - album-data:/var/lib/postgresql/data
+
+  connessioni-db:
+    <<: *db
+    volumes:
+      - connessioni-data:/var/lib/postgresql/data
+
+  recensioni-db:
+    <<: *db
+    volumes:
+      - recensioni-data:/var/lib/postgresql/data
+
+  recensioni-seguite-db:
+    <<: *db
+    volumes:
+      - recensioni-seguite-data:/var/lib/postgresql/data
+
+  album:
+    image: bettermusic/album:local
+    build:
+      context: .
+      dockerfile: album/Dockerfile
+    healthcheck: *app-health
+    environment:
+      <<: *app-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://album-db:5432/bettermusic
+    depends_on:
+      consul: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      album-db: {condition: service_healthy}
+
+  connessioni:
+    image: bettermusic/connessioni:local
+    build:
+      context: .
+      dockerfile: connessioni/Dockerfile
+    healthcheck: *app-health
+    environment:
+      <<: *app-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://connessioni-db:5432/bettermusic
+    depends_on:
+      consul: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      connessioni-db: {condition: service_healthy}
+
+  recensioni:
+    image: bettermusic/recensioni:local
+    build:
+      context: .
+      dockerfile: recensioni/Dockerfile
+    healthcheck: *app-health
+    environment:
+      <<: *app-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://recensioni-db:5432/bettermusic
+    depends_on:
+      consul: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      recensioni-db: {condition: service_healthy}
+
+  recensioni-seguite:
+    image: bettermusic/recensioni-seguite:local
+    build:
+      context: .
+      dockerfile: recensioni-seguite/Dockerfile
+    healthcheck: *app-health
+    environment:
+      <<: *app-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://recensioni-seguite-db:5432/bettermusic
+    depends_on:
+      consul: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      recensioni-seguite-db: {condition: service_healthy}
+
+  recensioni-seguite-2:
+    image: bettermusic/recensioni-seguite:local
+    healthcheck: *app-health
+    depends_on:
+      recensioni-seguite: {condition: service_healthy}
+    environment:
+      <<: *app-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://recensioni-seguite-db:5432/bettermusic
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+
+  api-gateway:
+    image: bettermusic/api-gateway:local
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    healthcheck: *app-health
+    environment:
+      CONSUL_HOST: consul
+      SERVER_PORT: 8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      consul: {condition: service_healthy}
+
+volumes:
+  kafka-data:
+  album-data:
+  connessioni-data:
+  recensioni-data:
+  recensioni-seguite-data:

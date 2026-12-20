@@ -1,0 +1,20 @@
+# IDE
+.vscode/
+.idea/
+
+# Gradle
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# File locali degli script Python
+__pycache__/
+
+# Project specific
+.corerules
+asw-progetto-2025-2026.pdf
+asw-progetto-2025-2026.pdfZone.Identifier
+#scripts/legacy/
+RESOCONTO.md
+start_log*.txt

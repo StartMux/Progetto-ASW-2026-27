@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connessioni-db
+  labels:
+    app: connessioni-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: connessioni-db
+  template:
+    metadata:
+      labels:
+        app: connessioni-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              value: "postgres"
+            - name: POSTGRES_DB
+              value: "connessioni"
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: storage
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: connessioni-db
+spec:
+  selector:
+    app: connessioni-db
+  ports:
+    - port: 5432
+      targetPort: 5432

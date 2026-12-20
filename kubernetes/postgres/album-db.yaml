@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: album-db
+  labels:
+    app: album-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: album-db
+  template:
+    metadata:
+      labels:
+        app: album-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              value: "postgres"
+            - name: POSTGRES_DB
+              value: "album"
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: storage
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: album-db
+spec:
+  selector:
+    app: album-db
+  ports:
+    - port: 5432
+      targetPort: 5432

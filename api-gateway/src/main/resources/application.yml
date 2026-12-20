@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: apigateway
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      discovery:
+        instance-id: ${spring.application.name}-${HOSTNAME:${random.uuid}}-${server.port}
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+        health-check-interval: 5s
+        query-passing: true
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: album_route
+              uri: ${ALBUM_URI:lb://album}
+              predicates:
+                - Path=/album/**
+              filters:
+                - StripPrefix=1
+            - id: connessioni_route
+              uri: ${CONNESSIONI_URI:lb://connessioni}
+              predicates:
+                - Path=/connessioni/**
+              filters:
+                - StripPrefix=1
+            - id: recensioni_route
+              uri: ${RECENSIONI_URI:lb://recensioni}
+              predicates:
+                - Path=/recensioni/**
+              filters:
+                - StripPrefix=1
+            - id: recensioni_seguite_route
+              uri: ${RECENSIONI_SEGUITE_URI:lb://recensioni-seguite}
+              predicates:
+                - Path=/recensioni-seguite/**
+              filters:
+                - StripPrefix=1
+
+management:
+  endpoint.gateway.access: read-only
+  endpoints.web.exposure.include: info,health,gateway,beans
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework

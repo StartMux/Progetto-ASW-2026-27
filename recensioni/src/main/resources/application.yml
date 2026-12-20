@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: recensioni
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      discovery:
+        instance-id: ${spring.application.name}-${HOSTNAME:${random.uuid}}-${server.port}
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+        health-check-interval: 5s
+        query-passing: true
+  jpa:
+    open-in-view: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:outbox.sql
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    listener:
+      ack-mode: record
+    consumer:
+      group-id: recensioni
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: asw.bettermusic.common.events
+
+asw:
+  recensioniseguiteservice:
+    implementation: ${BETTERMUSIC_MODE:kafka}
+
+server:
+  port: ${PORT:0}
+  forward-headers-strategy: framework

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recensioni-seguite-db
+  labels:
+    app: recensioni-seguite-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recensioni-seguite-db
+  template:
+    metadata:
+      labels:
+        app: recensioni-seguite-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              value: "postgres"
+            - name: POSTGRES_DB
+              value: "recensioniseguite"
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: storage
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: recensioni-seguite-db
+spec:
+  selector:
+    app: recensioni-seguite-db
+  ports:
+    - port: 5432
+      targetPort: 5432
