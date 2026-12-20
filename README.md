@@ -3,14 +3,13 @@
 Progetto di Architettura dei Sistemi Software, A.A. 2026/27. Quattro microservizi gestiscono album, recensioni, connessioni e recensioni seguite. Il gateway sulla porta 8080 usa Consul per raggiungere le istanze disponibili.
 
 ## Gruppo
-
+Gruppo F
 Inserire prima della consegna nomi, cognomi e matricole dei componenti effettivi.
 
 | Nome e cognome | Matricola |
-| --- | --- |
-| … | … |
-| … | … |
-| … | … |
+| Filippo Cocozza | 563478 |
+| Marco Mancino   | 644155 |
+| Francesco Rago  | 647572 |
 
 ## Costruzione e demo
 
